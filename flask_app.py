@@ -10,11 +10,10 @@ from dateutil import parser as dateparser
 
 app = Flask(__name__)
 
-# Load config
 config = configparser.ConfigParser()
 config.read('config.ini')
 
-# MySQL connection
+
 db = mysql.connector.connect(
     host=config['mysql']['host'],
     user=config['mysql']['user'],
@@ -23,13 +22,13 @@ db = mysql.connector.connect(
 )
 cursor = db.cursor()
 
-# Email config
+
 sender_email = config['email']['sender_email']
 sender_password = config['email']['sender_password']
 smtp_server = config['email']['smtp_server']
 smtp_port = int(config['email']['smtp_port'])
 
-# APScheduler
+
 scheduler = BackgroundScheduler()
 scheduler.start()
 
@@ -48,11 +47,11 @@ def send_email_job(email_id, recipient, subject, body):
 
         cursor.execute("UPDATE scheduled_emails SET status = 'sent' WHERE id = %s", (email_id,))
         db.commit()
-        print(f"✅ Email sent to {recipient}")
+        print(f"Email sent to {recipient}")
     except Exception as e:
         cursor.execute("UPDATE scheduled_emails SET status = 'failed' WHERE id = %s", (email_id,))
         db.commit()
-        print(f"❌ Error sending email: {e}")
+        print(f"Error sending email: {e}")
 
 @app.route('/schedule', methods=['POST'])
 def schedule_email():
@@ -62,7 +61,6 @@ def schedule_email():
     body = data['body']
     scheduled_time = dateparser.parse(data['scheduled_time'])
 
-    # Store in DB
     cursor.execute(
         "INSERT INTO scheduled_emails (recipient, subject, body, scheduled_time) VALUES (%s, %s, %s, %s)",
         (recipient, subject, body, scheduled_time)
@@ -70,7 +68,7 @@ def schedule_email():
     db.commit()
     email_id = cursor.lastrowid
 
-    # Schedule job
+    
     scheduler.add_job(
         send_email_job,
         'date',

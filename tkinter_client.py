@@ -27,7 +27,7 @@ def schedule_email():
         messagebox.showerror("Error", f"Could not connect to server: {e}")
 
 root = tk.Tk()
-root.title("📧 Email Scheduler")
+root.title("Email Scheduler")
 root.geometry("400x500")
 
 tk.Label(root, text="Recipient Email").pack(pady=5)
